@@ -1,4 +1,30 @@
 import { boards, googleMapsUrl, searchBoards } from './boards.js';
+import { changeProgress, demoMembers, progressKey, readProgress } from './progress.js';
+
+let storage;
+try { storage = window.localStorage; } catch { /* Browser storage can be disabled. */ }
+let progress = readProgress(storage);
+const member = document.querySelector('#demo-member');
+const progressCount = document.querySelector('#demo-progress-count');
+const saveStatus = document.querySelector('#demo-save-status');
+const displayTime = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit',
+});
+for (const nickname of demoMembers) member.add(new Option(nickname, nickname));
+
+function updateProgressCount() {
+  const posted = boards.filter(board => progress[board.number]?.[0]?.posted).length;
+  progressCount.textContent = `貼付け済み ${posted} / ${boards.length}件（${Math.round(posted / boards.length * 100)}%）`;
+}
+updateProgressCount();
+
+window.addEventListener('storage', event => {
+  if (event.key === progressKey || event.key === null) {
+    progress = readProgress(storage);
+    updateProgressCount();
+    render();
+  }
+});
 
 const map = L.map('map', { scrollWheelZoom: false });
 const bounds = L.latLngBounds(boards.map(({ lat, long }) => [lat, long])).pad(0.18);
@@ -50,6 +76,50 @@ function detail(board) {
   return content;
 }
 
+function progressControls(board) {
+  const panel = document.createElement('div');
+  panel.className = 'posting';
+  const status = document.createElement('p');
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  const historyDetails = document.createElement('details');
+  const heading = document.createElement('summary');
+  heading.textContent = '変更履歴';
+  const entries = document.createElement('ol');
+  historyDetails.append(heading, entries);
+  panel.append(status, toggle, historyDetails);
+
+  function renderProgress() {
+    const history = progress[board.number] ?? [];
+    const latest = history[0];
+    const state = latest?.posted ? '貼付け済み' : '未貼付け';
+    status.textContent = latest ? `${state} · ${latest.nickname} · ${displayTime.format(new Date(latest.at))}` : state;
+    toggle.textContent = latest?.posted ? '未貼付けに戻す' : '貼付け済みにする';
+    toggle.setAttribute('aria-label', `${board.number} を${toggle.textContent}`);
+    historyDetails.hidden = !latest;
+    entries.replaceChildren(...history.map(entry => {
+      const item = document.createElement('li');
+      const transition = entry.posted ? '未貼付け → 貼付け済み' : '貼付け済み → 未貼付け';
+      item.textContent = `${displayTime.format(new Date(entry.at))} · ${entry.nickname} · ${transition}`;
+      return item;
+    }));
+  }
+
+  toggle.addEventListener('click', () => {
+    progress = changeProgress(progress, board.number, member.value);
+    try {
+      storage.setItem(progressKey, JSON.stringify(progress));
+      saveStatus.textContent = '';
+    } catch {
+      saveStatus.textContent = 'ブラウザーに保存できません。変更はこの画面を閉じるまで有効です。';
+    }
+    updateProgressCount();
+    renderProgress();
+  });
+  renderProgress();
+  return panel;
+}
+
 function render() {
   map.closePopup();
   pins.clearLayers();
@@ -86,7 +156,7 @@ function render() {
       marker.openPopup();
       marker.getElement().focus({ preventScroll: true });
     });
-    item.append(button, detail(board));
+    item.append(button, detail(board), progressControls(board));
     return item;
   }));
 }

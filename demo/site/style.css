@@ -53,3 +53,13 @@ input { width: 100%; height: 44px; padding: 0 0.65rem; border: 1px solid var(--s
   .workspace { grid-template-columns: minmax(0, 1fr); }
   #map { height: clamp(16rem, 46dvh, 30rem); }
 }
+
+.demo-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin-bottom: 1rem; padding: 0.75rem 1rem; border: 1px solid var(--sage); border-radius: 0.8rem; background: white; }
+.demo-progress p { margin: 0.15rem 0; }
+#demo-progress-count { font-weight: 750; }
+#demo-member { min-height: 44px; min-width: 9rem; padding: 0.35rem 0.55rem; border: 1px solid var(--sage); border-radius: 0.45rem; color: inherit; background: var(--ivory); font: inherit; }
+.posting { margin-top: 0.35rem; }
+.posting p { margin: 0 0 0.25rem; font-weight: 650; }
+.posting summary { padding: 0.5rem 0; cursor: pointer; }
+.posting ol { padding-left: 1.25rem; margin: 0.25rem 0; }
+#results .posting li { padding: 0.25rem 0; border: 0; }
