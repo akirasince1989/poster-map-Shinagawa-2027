@@ -1,0 +1,14 @@
+{
+  "name": "shinagawa-poster-map-demo",
+  "version": "1.0.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "leaflet": "1.9.4"
+  }
+}
